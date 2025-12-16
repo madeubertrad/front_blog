@@ -6,21 +6,9 @@ import Footer from "../components/Footer";
 
 const teamMembers = [
   {
-    name: "MEFIRE HAMED",
-    role: "Frontend/Backend Developer, Microservices Specialist",
+    name: "MADEU BERTRAND",
+    role: "Développeur Frontend/Backend, Spécialiste Cloud",
     photo: "https://randomuser.me/api/portraits/men/55.jpg",
-    icon: <FaCode />,
-  },
-  {
-    name: "LEKANE VERHEZ",
-    role: "Backend Developer, Microservices Specialist, DevOps",
-    photo: "https://randomuser.me/api/portraits/men/44.jpg",
-    icon: <FaServer />,
-  },
-  {
-    name: "JEFF KENFACK ",
-    role: "API Integration, Fullstack Developer, Microservices Specialist",
-    photo: "/images/jeffrey.jpeg",
     icon: <FaCode />,
   },
 ];
@@ -43,7 +31,7 @@ export default function Team() {
           transition={{ duration: 0.6 }}
         >
           <FaUsers className="mr-3 text-indigo-600" />
-          Our Team
+          Notre Équipe
         </motion.h1>
         <motion.p
           className="text-lg sm:text-xl text-gray-700 leading-relaxed mb-6"
@@ -51,10 +39,10 @@ export default function Team() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          We are a group of passionate Master’s students specializing in
-          Artificial Intelligence. Our team has worked collaboratively on this
-          project as part of our Middleware course, aiming to explore
-          microservices architecture in practice.
+          Nous sommes un groupe d’étudiants passionnés en Master, spécialisés en
+          Réseaux et Services Distribués. Notre équipe a collaboré sur ce
+          projet dans le cadre du cours de Cloud, afin d’explorer en pratique
+          le deploiement et la supervision des applications.
         </motion.p>
         <motion.p
           className="text-lg sm:text-xl text-gray-700 leading-relaxed mb-6"
@@ -62,9 +50,9 @@ export default function Team() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          Each member has contributed to different aspects of the project,
-          including frontend development, backend microservices, API design, and
-          integration.
+          Chaque membre a contribué à différents aspects du projet,
+          notamment le développement frontend, les microservices backend,
+          la conception d’API et leur intégration.
         </motion.p>
         <motion.p
           className="text-lg sm:text-xl text-gray-700 leading-relaxed mb-12"
@@ -72,8 +60,8 @@ export default function Team() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.6 }}
         >
-          Together, we have built a scalable and modular application to
-          demonstrate the power of modern distributed systems.
+          Ensemble, nous avons construit une application évolutive et modulaire
+          pour démontrer la puissance des systèmes distribués modernes.
         </motion.p>
 
         <section className="mt-12">
@@ -85,7 +73,7 @@ export default function Team() {
             transition={{ duration: 0.6 }}
           >
             <FaUsers className="mr-3 text-indigo-600" />
-            Team Members
+            Membres de l’équipe
           </motion.h2>
           <motion.ul
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"

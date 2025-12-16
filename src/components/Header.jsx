@@ -12,11 +12,11 @@ export default function Header() {
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const menuLinks = [
-    { to: "/", label: "Home" },
-    ...(user && !loading ? [{ to: "/create", label: "Create Post" }] : []),
-    { to: "/about", label: "About Us" },
-    { to: "/team", label: "Team" },
-    { to: "#", label: "Official Store" },
+    { to: "/", label: "Accueil" },
+    ...(user && !loading ? [{ to: "/create", label: "Créer un article" }] : []),
+    { to: "/about", label: "À propos" },
+    { to: "/team", label: "Équipe" },
+   
   ];
 
   const handleLogout = () => {
@@ -26,8 +26,12 @@ export default function Header() {
   };
 
   const getAvatarInitials = () => {
-    if (!user || !user.username) return "";
-    return user.username[0].toUpperCase();
+    if (!user || !user.name) return "";
+    return user.name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase();
   };
 
   return (
@@ -41,7 +45,7 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="text-3xl font-extrabold tracking-widest text-green-600">
-            BLOGGING
+            CLOUD BLOGGING
           </Link>
 
           {/* Menu Desktop */}
@@ -53,12 +57,12 @@ export default function Header() {
             ))}
           </nav>
 
-          {/* Right Actions */}
+          {/* Actions à droite */}
           <div className="flex items-center space-x-4 relative">
             <button
               onClick={() => setShowSearch(!showSearch)}
               className="text-gray-600 hover:text-black focus:outline-none text-lg"
-              aria-label="Toggle search"
+              aria-label="Afficher la recherche"
             >
               <FiSearch />
             </button>
@@ -69,7 +73,7 @@ export default function Header() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 type="search"
-                placeholder="Search posts..."
+                placeholder="Rechercher des articles..."
                 className="absolute right-12 top-full mt-2 w-60 px-4 py-2 border border-gray-300 rounded-md shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 autoFocus
                 onBlur={() => setShowSearch(false)}
@@ -81,17 +85,17 @@ export default function Header() {
                 <Link
                   to="/profile"
                   className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center text-sm font-semibold hover:bg-green-700 transition"
-                  aria-label="User profile"
+                  aria-label="Profil utilisateur"
                 >
                   {getAvatarInitials()}
                 </Link>
                 <button
                   onClick={handleLogout}
                   className="flex items-center space-x-1 text-green-600 hover:text-green-700 font-semibold"
-                  aria-label="Logout"
+                  aria-label="Se déconnecter"
                 >
                   <FiLogOut />
-                  <span>Logout</span>
+                  <span>Déconnexion</span>
                 </button>
               </>
             ) : (
@@ -100,7 +104,7 @@ export default function Header() {
                   to="/login"
                   className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition"
                 >
-                  Login
+                  Connexion
                 </Link>
               )
             )}
@@ -118,7 +122,7 @@ export default function Header() {
         </div>
       </motion.header>
 
-      {/* Menu Mobile Dropdown */}
+      {/* Menu mobile déroulant */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -144,13 +148,13 @@ export default function Header() {
                   className="block text-gray-700 text-base font-semibold hover:text-green-600"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Profile ({user.username})
+                  Profil ({user.username})
                 </Link>
                 <button
                   onClick={handleLogout}
                   className="block w-full text-left text-gray-700 text-base font-semibold hover:text-green-600"
                 >
-                  Logout
+                  Déconnexion
                 </button>
               </>
             ) : (
@@ -161,14 +165,14 @@ export default function Header() {
                     className="block text-gray-700 text-base font-semibold hover:text-green-600"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Login
+                    Connexion
                   </Link>
                   <Link
                     to="/register"
                     className="block text-gray-700 text-base font-semibold hover:text-green-600"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    register
+                    Inscription
                   </Link>
                 </>
               )
@@ -177,7 +181,7 @@ export default function Header() {
         )}
       </AnimatePresence>
 
-      {/* Contenu principal - ajoutez cette div autour du contenu de votre page */}
+      {/* Contenu principal */}
       <main className="pt-16">
         {/* Le reste du contenu de votre page ira ici */}
       </main>

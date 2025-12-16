@@ -6,26 +6,26 @@ import { FaUpload, FaTrash } from "react-icons/fa";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
-// Mock data (replace with API or global context)
+// Données factices (à remplacer par une API ou un contexte global)
 const postsData = [
   {
     id: "1",
-    title: "The Pursuit of Beauty & Aesthetics and Its Impact on Our Work",
+    title: "La quête de la beauté et de l’esthétique et son impact sur notre travail",
     image:
       "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
-    description: "The pursuit of beauty has been an integral aspect...",
+    description: "La recherche de la beauté a toujours été un élément essentiel...",
     content:
-      "Here's the detailed content for post 1... you can add anything you want.",
+      "Contenu détaillé de l’article 1... vous pouvez ajouter ce que vous voulez.",
   },
   {
     id: "2",
     title:
-      "Herbariums: TerraLiving's Modern Take on Botanical Treasure & Legacy With Stylish Terrariums",
+      "Les herbiers : la vision moderne de TerraLiving sur le patrimoine botanique avec des terrariums élégants",
     image:
       "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
-    description: "Explore how TerraLiving redefines traditional herbariums...",
+    description: "Découvrez comment TerraLiving réinvente les herbiers traditionnels...",
     content:
-      "Here's the detailed content for post 2... you can add anything you want.",
+      "Contenu détaillé de l’article 2... vous pouvez ajouter ce que vous voulez.",
   },
 ];
 
@@ -34,10 +34,10 @@ export default function EditPost() {
   const navigate = useNavigate();
   const inputRef = useRef(null);
 
-  // Find the post to edit
+  // Trouver l’article à modifier
   const post = postsData.find((p) => p.id === id);
 
-  // Form states
+  // États du formulaire
   const [title, setTitle] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -58,17 +58,17 @@ export default function EditPost() {
   if (!post) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-600 text-lg">Post not found.</p>
+        <p className="text-gray-600 text-lg">Article non trouvé.</p>
       </div>
     );
   }
 
-  // Handle file upload
+  // Gestion du fichier
   const handleFile = (file) => {
     if (file && !file.type.startsWith("image/")) {
       setErrors({
         ...errors,
-        image: "Please upload an image file (PNG, JPG, GIF).",
+        image: "Veuillez télécharger une image (PNG, JPG, GIF).",
       });
       return;
     }
@@ -107,21 +107,21 @@ export default function EditPost() {
     setErrors({ ...errors, image: "" });
   };
 
-  // Validate form
+  // Validation du formulaire
   const validateForm = () => {
     const newErrors = {};
 
     if (!title.trim() || title.length < 5) {
-      newErrors.title = "Title is required and must be at least 5 characters";
+      newErrors.title = "Le titre est requis et doit contenir au moins 5 caractères.";
     }
 
     if (!content.trim() || content.length < 20) {
       newErrors.content =
-        "Content is required and must be at least 20 characters";
+        "Le contenu est requis et doit contenir au moins 20 caractères.";
     }
 
     if (description.length > 200) {
-      newErrors.description = "Description must be 200 characters or less";
+      newErrors.description = "La description ne doit pas dépasser 200 caractères.";
     }
 
     setErrors(newErrors);
@@ -156,11 +156,11 @@ export default function EditPost() {
           transition={{ duration: 0.5 }}
           className="text-4xl sm:text-5xl font-extrabold mb-10 text-center text-gray-900"
         >
-          Edit Post
+          Modifier l’article
         </motion.h1>
 
         <form onSubmit={handleSubmit} className="space-y-10">
-          {/* Title */}
+          {/* Titre */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -170,7 +170,7 @@ export default function EditPost() {
               htmlFor="title"
               className="block mb-3 text-lg font-semibold text-gray-700"
             >
-              Title
+              Titre
             </label>
             <input
               id="title"
@@ -181,7 +181,7 @@ export default function EditPost() {
                 setErrors({ ...errors, title: "" });
               }}
               required
-              placeholder="Enter post title"
+              placeholder="Saisissez le titre de l’article"
               className={`w-full rounded-lg border border-gray-300 px-5 py-4 text-gray-900 placeholder-gray-400 shadow-sm focus:border-green-600 focus:ring-2 focus:ring-green-600 transition ${
                 errors.title ? "border-red-500" : ""
               }`}
@@ -203,7 +203,7 @@ export default function EditPost() {
             </AnimatePresence>
           </motion.div>
 
-          {/* Image Upload with Drag & Drop */}
+          {/* Téléversement d’image */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -213,7 +213,7 @@ export default function EditPost() {
               htmlFor="image"
               className="block mb-3 text-lg font-semibold text-gray-700"
             >
-              Image Upload
+              Image
             </label>
             <div
               onDrop={handleDrop}
@@ -230,7 +230,7 @@ export default function EditPost() {
                 <div className="relative">
                   <img
                     src={imagePreview}
-                    alt="Preview"
+                    alt="Aperçu"
                     className="max-h-60 rounded-md object-contain"
                   />
                   <button
@@ -240,7 +240,7 @@ export default function EditPost() {
                       handleRemoveImage();
                     }}
                     className="absolute top-2 right-2 p-2 bg-red-600 text-white rounded-full hover:bg-red-700"
-                    aria-label="Remove image"
+                    aria-label="Supprimer l’image"
                   >
                     <FaTrash />
                   </button>
@@ -249,10 +249,10 @@ export default function EditPost() {
                 <>
                   <FaUpload className="h-12 w-12 text-green-600 mb-3" />
                   <p className="text-green-600 font-medium">
-                    Drag & drop an image or click to select
+                    Glissez-déposez une image ou cliquez pour sélectionner
                   </p>
                   <p className="text-sm text-gray-500 mt-1">
-                    PNG, JPG, GIF up to 5MB
+                    PNG, JPG, GIF jusqu’à 5 Mo
                   </p>
                 </>
               )}
@@ -300,7 +300,7 @@ export default function EditPost() {
                 setErrors({ ...errors, description: "" });
               }}
               rows={4}
-              placeholder="Short description"
+              placeholder="Brève description"
               className={`w-full rounded-lg border border-gray-300 px-5 py-4 text-gray-900 placeholder-gray-400 shadow-sm focus:border-green-600 focus:ring-2 focus:ring-green-600 transition resize-none ${
                 errors.description ? "border-red-500" : ""
               }`}
@@ -324,7 +324,7 @@ export default function EditPost() {
             </AnimatePresence>
           </motion.div>
 
-          {/* Content */}
+          {/* Contenu */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -334,7 +334,7 @@ export default function EditPost() {
               htmlFor="content"
               className="block mb-3 text-lg font-semibold text-gray-700"
             >
-              Content
+              Contenu
             </label>
             <textarea
               id="content"
@@ -345,7 +345,7 @@ export default function EditPost() {
               }}
               rows={8}
               required
-              placeholder="Write your post content here"
+              placeholder="Rédigez ici le contenu de votre article"
               className={`w-full rounded-lg border border-gray-300 px-5 py-4 text-gray-900 placeholder-gray-400 shadow-sm focus:border-green-600 focus:ring-2 focus:ring-green-600 transition resize-none ${
                 errors.content ? "border-red-500" : ""
               }`}
@@ -367,7 +367,7 @@ export default function EditPost() {
             </AnimatePresence>
           </motion.div>
 
-          {/* Buttons */}
+          {/* Boutons */}
           <motion.div
             className="flex flex-wrap gap-4 justify-center"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -378,14 +378,14 @@ export default function EditPost() {
               type="submit"
               className="inline-block bg-green-600 hover:bg-green-700 text-white font-bold px-12 py-4 rounded-lg shadow-lg transition-transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-600"
             >
-              Save Changes
+              Enregistrer les modifications
             </button>
             <button
               type="button"
               onClick={handleCancel}
               className="inline-block bg-gray-600 hover:bg-gray-700 text-white font-bold px-12 py-4 rounded-lg shadow-lg transition-transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-gray-600"
             >
-              Cancel
+              Annuler
             </button>
           </motion.div>
         </form>

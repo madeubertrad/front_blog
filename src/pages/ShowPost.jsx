@@ -2,7 +2,7 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect, useContext } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaUser, FaComment, FaCalendarAlt, FaEye, FaSpinner } from "react-icons/fa";
+import { FaUser, FaComment, FaCalendarAlt, FaEye, FaSpinner, FaTag } from "react-icons/fa";
 import { useAuth } from "../contexts/AuthContext";
 import { toast } from "react-toastify";
 import api from "../utils/axios";
@@ -17,16 +17,16 @@ export default function ShowPost() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch post details
+  // Récupérer les détails de l'article
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const response = await api.get(`/POST-SERVICE/api/posts/${id}`);
+        const response = await api.get(`api/posts/${id}`);
         setPost(response.data);
         setComments(response.data.comments || []);
       } catch (err) {
-        setError("Failed to load post.");
-        toast.error("Failed to load post.", {
+        setError("Échec du chargement de l’article.");
+        toast.error("Échec du chargement de l’article.", {
           position: "top-right",
           autoClose: 3000,
         });
@@ -42,7 +42,7 @@ export default function ShowPost() {
     if (newComment.trim() === "") return;
 
     if (!user) {
-      toast.error("Please log in to comment.", {
+      toast.error("Veuillez vous connecter pour commenter.", {
         position: "top-right",
         autoClose: 3000,
       });
@@ -51,32 +51,28 @@ export default function ShowPost() {
 
     setIsSubmitting(true);
     try {
-      const response = await api.post("/COMMENT-SERVICE/comments", {
+      const response = await api.post(`/api/posts/${id}/comments`, {
         content: newComment.trim(),
-        postId: parseInt(id),
-        userId: user.id, // Assuming user.id is available
       });
 
       const newCommentData = {
-        id: response.data.id || Date.now(), // Fallback ID if not returned
+        id: response.data.id || Date.now(),
         content: newComment.trim(),
         user: {
           id: user.id,
-          username: user.username || `${user.firstName} ${user.lastName}`,
-          firstName: user.firstName,
-          lastName: user.lastName,
+          username: user.username,
+          name: user.name,
         },
       };
 
       setComments([...comments, newCommentData]);
       setNewComment("");
-      toast.success("Comment posted successfully!", {
+      toast.success("Commentaire publié avec succès !", {
         position: "top-right",
         autoClose: 2000,
       });
-      window.location.reload();
     } catch (err) {
-      const errorMessage = err.response?.data?.message || "Failed to post comment.";
+      const errorMessage = err.response?.data?.message || "Échec de la publication du commentaire.";
       toast.error(errorMessage, {
         position: "top-right",
         autoClose: 3000,
@@ -89,7 +85,7 @@ export default function ShowPost() {
   if (authLoading || isLoadingPost) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <p className="text-gray-600 text-lg">Loading...</p>
+        <FaSpinner className="animate-spin h-10 w-10 text-green-600" />
       </div>
     );
   }
@@ -97,89 +93,131 @@ export default function ShowPost() {
   if (error || !post) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-xl text-gray-700">Post not found.</p>
+        <p className="text-xl text-gray-700">Article non trouvé.</p>
       </div>
     );
   }
 
+  // Gestion de l'image
+  const hasImage = post.media && Array.isArray(post.media) && post.media.length > 0 && post.media[0]?.url_media;
+  const imageUrl = hasImage 
+    ? post.media[0].url_media 
+    : (post.media && typeof post.media === 'string' && post.media.trim() !== '')
+      ? `http://localhost:8000/storage/${post.media}`
+      : null;
+
   return (
     <div className="bg-gray-50 min-h-screen flex flex-col">
-
       <main className="max-w-screen-xl mx-auto px-6 sm:px-12 py-16 w-full">
-        <article>
+        <article className="bg-white rounded-2xl shadow-xl p-8 md:p-12 mb-12">
+          {/* Badge de catégorie */}
+          {post.category?.name && (
+            <motion.div
+              className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-semibold mb-6"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <FaTag className="text-xs" />
+              {post.category.name}
+            </motion.div>
+          )}
+
+          {/* Titre */}
           <motion.h1
-            className="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-4"
+            className="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-6 leading-tight"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
             {post.title}
           </motion.h1>
+
+          {/* Métadonnées */}
           <motion.div
-            className="flex flex-wrap items-center text-gray-600 mb-8 text-sm sm:text-base"
+            className="flex flex-wrap items-center gap-6 text-gray-600 mb-8 text-sm sm:text-base pb-6 border-b border-gray-200"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <span className="flex items-center mr-4">
-              <FaUser className="mr-2 text-indigo-600" />
-              {post.user?.username || `${post.user?.firstName} ${post.user?.lastName}`}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-semibold shadow-md">
+                {post.user?.name ? post.user.name.charAt(0).toUpperCase() : 'U'}
+              </div>
+              <span className="font-semibold text-gray-900">
+                {post.user?.name || post.user?.username || 'Anonyme'}
+              </span>
+            </div>
+            <span className="flex items-center gap-2">
+              <FaCalendarAlt className="text-green-600" />
+              {new Date(post.created_at || post.createdOn).toLocaleDateString('fr-FR', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+              })}
             </span>
-            <span className="flex items-center mr-4">
-              <FaCalendarAlt className="mr-2 text-indigo-600" />
-              {new Date(post.createdOn).toLocaleDateString()}
-            </span>
-            <span className="flex items-center mr-4">
-              <FaEye className="mr-2 text-indigo-600" />
-              N/A views {/* Placeholder, as views not in API */}
-            </span>
-            <span className="flex items-center">
-              <FaComment className="mr-2 text-indigo-600" />
-              2 min read {/* Placeholder, as readTime not in API */}
+            <span className="flex items-center gap-2">
+              <FaComment className="text-green-600" />
+              {comments.length} {comments.length === 1 ? 'commentaire' : 'commentaires'}
             </span>
           </motion.div>
-          <motion.img
-            src={post.media[0]?.url_media || "https://via.placeholder.com/1200x800"}
-            alt={post.title}
-            className="w-full rounded-xl shadow-lg mb-8 object-cover h-96"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-          />
-          <motion.p
-            className="text-lg text-gray-700 leading-relaxed mb-12"
+
+          {/* Image */}
+          {imageUrl && (
+            <motion.div
+              className="w-full rounded-xl overflow-hidden shadow-2xl mb-8"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+            >
+              <img
+                src={imageUrl}
+                alt={post.title}
+                className="w-full h-auto object-cover max-h-[600px]"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                }}
+              />
+            </motion.div>
+          )}
+
+          {/* Contenu */}
+          <motion.div
+            className="prose prose-lg max-w-none text-gray-700 leading-relaxed"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.6 }}
           >
-            {post.content}
-          </motion.p>
+            <p className="text-lg whitespace-pre-wrap">{post.content}</p>
+          </motion.div>
         </article>
 
-        <section className="mb-12">
+        {/* Section des commentaires */}
+        <section className="bg-white rounded-2xl shadow-xl p-8 md:p-12 mb-12">
           <motion.h2
-            className="text-3xl font-semibold text-gray-900 mb-6 flex items-center"
+            className="text-3xl font-bold text-gray-900 mb-8 flex items-center gap-3"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <FaComment className="mr-3 text-indigo-600" />
-            Comments ({comments.length})
+            <FaComment className="text-green-600" />
+            Commentaires ({comments.length})
           </motion.h2>
+
           {comments.length === 0 ? (
             <motion.p
-              className="text-gray-600"
+              className="text-gray-500 text-center py-8 text-lg"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              No comments yet. Be the first to comment!
+              Aucun commentaire pour le moment. Soyez le premier à partager votre avis !
             </motion.p>
           ) : (
             <motion.ul
-              className="space-y-6"
+              className="space-y-6 mb-8"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
@@ -187,70 +225,73 @@ export default function ShowPost() {
                 hidden: { opacity: 0 },
                 visible: {
                   opacity: 1,
-                  transition: { staggerChildren: 0.3 },
+                  transition: { staggerChildren: 0.2 },
                 },
               }}
             >
               {comments.map((comment) => (
                 <motion.li
                   key={comment.id}
-                  className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300"
+                  className="bg-gray-50 p-6 rounded-xl hover:bg-gray-100 transition-colors duration-300"
                   variants={{
                     hidden: { opacity: 0, y: 20 },
                     visible: { opacity: 1, y: 0 },
                   }}
                 >
-                  <div className="flex items-center mb-3">
-                    <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-3">
-                      <FaUser className="text-indigo-600" />
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-semibold shadow-md flex-shrink-0">
+                      {comment.user?.name ? comment.user.name.charAt(0).toUpperCase() : 'U'}
                     </div>
-                    <p className="font-semibold text-gray-900">
-                      {comment.user?.username || `${comment.user?.firstName} ${comment.user?.lastName}`}
-                    </p>
+                    <div className="flex-grow">
+                      <p className="font-semibold text-gray-900 mb-2">
+                        {comment.user?.name || comment.user?.username || 'Anonyme'}
+                      </p>
+                      <p className="text-gray-700 leading-relaxed">{comment.content}</p>
+                    </div>
                   </div>
-                  <p className="text-gray-700">{comment.content}</p>
                 </motion.li>
               ))}
             </motion.ul>
           )}
-        </section>
 
-        <motion.form
-          onSubmit={handleAddComment}
-          className="space-y-6"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <textarea
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            placeholder="Add a comment..."
-            className="w-full border border-gray-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm resize-none"
-            rows={5}
-            required
-            disabled={isSubmitting}
-          />
-          <motion.button
-            type="submit"
-            className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all shadow-lg flex items-center justify-center gap-2"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            disabled={isSubmitting}
+          {/* Formulaire d’ajout de commentaire */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
           >
-            {isSubmitting ? (
-              <>
-                <FaSpinner className="animate-spin" />
-                <span>Posting...</span>
-              </>
-            ) : (
-              <span>Post Comment</span>
-            )}
-          </motion.button>
-        </motion.form>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">Laisser un commentaire</h3>
+            <form onSubmit={handleAddComment} className="space-y-4">
+              <textarea
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                placeholder="Partagez vos pensées..."
+                className="w-full border border-gray-300 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent shadow-sm resize-none"
+                rows={5}
+                required
+                disabled={isSubmitting}
+              />
+              <motion.button
+                type="submit"
+                className="bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-3 rounded-xl font-semibold hover:from-green-600 hover:to-green-700 transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
+                whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <FaSpinner className="animate-spin" />
+                    <span>Publication en cours...</span>
+                  </>
+                ) : (
+                  <span>Publier le commentaire</span>
+                )}
+              </motion.button>
+            </form>
+          </motion.div>
+        </section>
       </main>
-
     </div>
   );
 }

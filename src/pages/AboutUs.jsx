@@ -8,21 +8,21 @@ export default function AboutUs() {
   const features = [
     {
       icon: <FaCogs className="text-indigo-600 text-3xl" />,
-      title: "Microservices Architecture",
+      title: "Architecture Microservices",
       description:
-        "Built with independent, scalable services that communicate seamlessly to deliver a cohesive user experience.",
+        "Construite avec des services indépendants et évolutifs qui communiquent de manière fluide pour offrir une expérience utilisateur cohérente.",
     },
     {
       icon: <FaRocket className="text-indigo-600 text-3xl" />,
-      title: "Scalable Design",
+      title: "Conception Évolutive",
       description:
-        "Designed for scalability, allowing each service to be developed, deployed, and scaled independently.",
+        "Conçue pour l’évolutivité : chaque service peut être développé, déployé et mis à l’échelle de façon autonome.",
     },
     {
       icon: <FaNetworkWired className="text-indigo-600 text-3xl" />,
-      title: "Seamless Integration",
+      title: "Intégration Transparente",
       description:
-        "Demonstrates best practices in API design and inter-service communication for robust performance.",
+        "Mise en œuvre des bonnes pratiques en conception d’API et communication inter-services pour des performances robustes.",
     },
   ];
 
@@ -43,7 +43,7 @@ export default function AboutUs() {
           transition={{ duration: 0.6 }}
         >
           <FaInfoCircle className="mr-3 text-indigo-600" />
-          About Us
+          À Propos
         </motion.h1>
         <motion.p
           className="text-lg sm:text-xl text-gray-700 leading-relaxed mb-6"
@@ -51,8 +51,7 @@ export default function AboutUs() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          We are Master’s students specializing in Artificial Intelligence,
-          currently enrolled in the first year of our program.
+          Nous sommes des étudiants en Master spécialisé en Réseaux et Services Distribués, actuellement en première année de notre formation.
         </motion.p>
         <motion.p
           className="text-lg sm:text-xl text-gray-700 leading-relaxed mb-6"
@@ -60,10 +59,7 @@ export default function AboutUs() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          As part of our Middleware course, we were tasked with developing a
-          modern web application using a microservices architecture. The goal
-          was to gain practical experience with distributed systems and the
-          challenges of inter-service communication.
+          Dans le cadre de notre cours de Cloud Computing, nous devions concevoir une application web moderne reposant sur une architecture microservices. L’objectif était d’acquérir une expérience concrète des systèmes distribués et des défis liés à la communication entre services dans un environnement cloud.
         </motion.p>
         <motion.p
           className="text-lg sm:text-xl text-gray-700 leading-relaxed mb-6"
@@ -71,9 +67,7 @@ export default function AboutUs() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.6 }}
         >
-          This project serves as a front-end demonstration that interacts
-          seamlessly with multiple microservices, showcasing best practices in
-          scalable and maintainable software design.
+          Ce projet constitue une démonstration frontale qui interagit de manière fluide avec plusieurs microservices, illustrant ainsi les bonnes pratiques en matière de conception logicielle évolutive et maintenable.
         </motion.p>
         <motion.p
           className="text-lg sm:text-xl text-gray-700 leading-relaxed mb-12"
@@ -81,13 +75,11 @@ export default function AboutUs() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.8 }}
         >
-          Through this application, we aim to illustrate how microservices can
-          work together to deliver rich user experiences, while allowing
-          independent development, deployment, and scalability of each service.
+          À travers cette application, nous illustrons comment les microservices peuvent collaborer pour offrir une expérience utilisateur riche, tout en permettant un développement, un déploiement et une mise à l’échelle indépendants — des principes fondamentaux des services distribués dans le cloud.
         </motion.p>
         <motion.img
           src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80"
-          alt="Microservices illustration"
+          alt="Illustration des microservices dans le cloud"
           className="w-full h-96 object-cover rounded-xl shadow-lg mt-12"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -103,7 +95,7 @@ export default function AboutUs() {
             transition={{ duration: 0.6 }}
           >
             <FaRocket className="mr-3 text-indigo-600" />
-            Project Highlights
+            Points Forts du Projet
           </motion.h2>
           <motion.div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"

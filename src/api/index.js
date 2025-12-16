@@ -1,3 +1,3 @@
-export const PUBLIC_GATWAY_URL = 'https://2t1tj96z-8888.use.devtunnels.ms'
+export const PUBLIC_GATWAY_URL = 'http://127.0.0.1:8000'
 
 

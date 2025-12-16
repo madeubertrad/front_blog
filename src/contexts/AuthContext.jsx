@@ -1,34 +1,35 @@
 /* eslint-disable react-refresh/only-export-components */
-import  { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import axios from "axios";
-import { PUBLIC_GATWAY_URL } from "../api"; 
-const API_URL = PUBLIC_GATWAY_URL ; 
+import { PUBLIC_GATWAY_URL } from "../api";
 
+const API_URL = PUBLIC_GATWAY_URL;
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Charger l'utilisateur depuis les cookies
   useEffect(() => {
     const token = Cookies.get("token");
-    if(token){
-      setUser(JSON.parse(Cookies.get("user")));
-      setLoading(false);
-    }else{
+    const userCookie = Cookies.get("user");
+
+    if (token && userCookie) {
+      setUser(JSON.parse(userCookie));
+    } else {
       setUser(null);
-      setLoading(false);
     }
-      
+
+    setLoading(false);
   }, []);
 
-  
-
-  const login = async (login, password) => {
+  // 🔐 LOGIN (Laravel)
+  const login = async (email, password) => {
     const res = await axios.post(
-      "/USER-SERVICE/login",
-      { login, password },
+      "/api/login",
+      { email, password },
       {
         baseURL: API_URL,
         headers: {
@@ -37,31 +38,50 @@ export const AuthProvider = ({ children }) => {
         },
       }
     );
-    const token = res.data.accessToken;
-    Cookies.set("token", token, {
-      expires: 3, // Expires in 7 days
-    });
 
-    Cookies.set("user", JSON.stringify(res.data.user), {
-      expires: 3, // Expires in 7 days
-    });
+    const token = res.data.token;
 
+    Cookies.set("token", token, { expires: 3 });
+    Cookies.set("user", JSON.stringify(res.data.user), { expires: 3 });
 
     setUser(res.data.user);
   };
 
+  // 📝 REGISTER (Laravel)
   const register = async (data) => {
-    await axios.post("/USER-SERVICE/api/v1/signup", data, {
-      baseURL: API_URL,
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-    });
+    await axios.post(
+      "/api/register",
+      data,
+      {
+        baseURL: API_URL,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }
+    );
   };
 
-  const logout = () => {
+  // 🚪 LOGOUT (Laravel)
+  const logout = async () => {
+    const token = Cookies.get("token");
+
+    if (token) {
+      await axios.post(
+        "/api/logout",
+        {},
+        {
+          baseURL: API_URL,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+    }
+
     Cookies.remove("token");
+    Cookies.remove("user");
     setUser(null);
   };
 
@@ -72,6 +92,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// Hook
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -80,10 +101,9 @@ export const useAuth = () => {
   return context;
 };
 
-export const getToken = async (req) => {
-  const token = req.cookies?.token || Cookies.get("token");
-  if (!token) {
-    throw new Error("No token found");
-  }
+// 🔑 Récupérer le token
+export const getToken = () => {
+  const token = Cookies.get("token");
+  if (!token) throw new Error("No token found");
   return token;
 };

@@ -1,21 +1,21 @@
 /* eslint-disable no-unused-vars */
-import { useState, useContext } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { FaUser, FaEnvelope, FaLock, FaEye, FaEyeSlash, FaSpinner } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom"; // ← ajout de Link
 import { useAuth } from "../contexts/AuthContext";
 
 export default function SignUp() {
-  const { register } = useAuth();
+  const { register, login } = useAuth();
   const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
-    username: "",
+    name: "",
     email: "",
-    firstName: "",
-    lastName: "",
     password: "",
     confirmPassword: "",
   });
+
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -24,71 +24,47 @@ export default function SignUp() {
 
   const validateForm = () => {
     const newErrors = {};
+    if (!formData.name.trim()) newErrors.name = "Le nom est requis";
 
-    // Username
-    if (!formData.username.trim()) {
-      newErrors.username = "Username is required";
-    }
-
-    // First Name
-    if (!formData.firstName.trim()) {
-      newErrors.firstName = "First name is required";
-    }
-
-    // Last Name
-    if (!formData.lastName.trim()) {
-      newErrors.lastName = "Last name is required";
-    }
-
-    // Email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.email) {
-      newErrors.email = "Email is required";
-    } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = "Invalid email format";
-    }
+    if (!formData.email) newErrors.email = "L’adresse e-mail est requise";
+    else if (!emailRegex.test(formData.email)) newErrors.email = "Format d’e-mail invalide";
 
-    // Password
-    if (!formData.password) {
-      newErrors.password = "Password is required";
-    }
-
-    // Confirm Password
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = "Please confirm your password";
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
-    }
+    if (!formData.password) newErrors.password = "Le mot de passe est requis";
+    if (!formData.confirmPassword) newErrors.confirmPassword = "Veuillez confirmer votre mot de passe";
+    else if (formData.password !== formData.confirmPassword)
+      newErrors.confirmPassword = "Les mots de passe ne correspondent pas";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleChange = (field, value) => {
+    setFormData({ ...formData, [field]: value });
+    if (errors[field]) setErrors({ ...errors, [field]: "" });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setApiError(null);
-    if (validateForm()) {
-      try {
-        setLoading(true);
-        await register({
-          username: formData.username,
-          email: formData.email,
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          password: formData.password,
-        });
-        navigate("/verify-email-message");
-      } catch (error) {
-        setApiError(error.response?.data?.message || "Registration failed. Please try again.");
-      }
-    }
-    setLoading(false);
-  };
 
-  const handleChange = (field, value) => {
-    setFormData({ ...formData, [field]: value });
-    if (errors[field]) {
-      setErrors({ ...errors, [field]: "" });
+    if (!validateForm()) return;
+
+    try {
+      setLoading(true);
+      await register({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        password_confirmation: formData.confirmPassword,
+      });
+
+      await login(formData.email, formData.password);
+      navigate("/profile");
+    } catch (error) {
+      setApiError(error.response?.data?.message || "Échec de l’inscription. Veuillez réessayer.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -100,316 +76,123 @@ export default function SignUp() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        <motion.h1
-          className="text-4xl sm:text-5xl font-extrabold text-center text-gray-900 mb-10 tracking-wide"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          Create an Account
+        <motion.h1 className="text-4xl sm:text-5xl font-extrabold text-center mb-10">
+          Créer un compte
         </motion.h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Username */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            <label className="block text-sm font-semibold mb-2 text-gray-700">
-              Username
-            </label>
+          {/* Nom */}
+          <div>
+            <label className="block text-sm font-semibold mb-2">Nom</label>
             <div className="relative">
-              <FaUser className="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-600" />
+              <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600" />
               <input
                 type="text"
-                placeholder="Your username"
-                className={`w-full pl-12 pr-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition ${
-                  errors.username ? "border-red-500" : ""
+                placeholder="Votre nom"
+                className={`w-full pl-12 pr-4 py-3 rounded-lg border ${
+                  errors.name ? "border-red-500" : "border-gray-300"
                 }`}
-                value={formData.username}
-                onChange={(e) => handleChange("username", e.target.value)}
-                required
-                aria-describedby={errors.username ? "username-error" : undefined}
+                value={formData.name}
+                onChange={(e) => handleChange("name", e.target.value)}
               />
             </div>
-            <AnimatePresence>
-              {errors.username && (
-                <motion.p
-                  id="username-error"
-                  className="text-red-600 text-sm mt-1"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {errors.username}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
+            {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name}</p>}
+          </div>
 
-          {/* First Name */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            <label className="block text-sm font-semibold mb-2 text-gray-700">
-              First Name
-            </label>
+          {/* E-mail */}
+          <div>
+            <label className="block text-sm font-semibold mb-2">Adresse e-mail</label>
             <div className="relative">
-              <FaUser className="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-600" />
-              <input
-                type="text"
-                placeholder="Your first name"
-                className={`w-full pl-12 pr-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition ${
-                  errors.firstName ? "border-red-500" : ""
-                }`}
-                value={formData.firstName}
-                onChange={(e) => handleChange("firstName", e.target.value)}
-                required
-                aria-describedby={errors.firstName ? "firstName-error" : undefined}
-              />
-            </div>
-            <AnimatePresence>
-              {errors.firstName && (
-                <motion.p
-                  id="firstName-error"
-                  className="text-red-600 text-sm mt-1"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {errors.firstName}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Last Name */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-          >
-            <label className="block text-sm font-semibold mb-2 text-gray-700">
-              Last Name
-            </label>
-            <div className="relative">
-              <FaUser className="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-600" />
-              <input
-                type="text"
-                placeholder="Your last name"
-                className={`w-full pl-12 pr-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition ${
-                  errors.lastName ? "border-red-500" : ""
-                }`}
-                value={useState.lastName}
-                onChange={(e) => handleChange("lastName", e.target.value)}
-                required
-                aria-describedby={errors.lastName ? "lastName-error" : undefined}
-              />
-            </div>
-            <AnimatePresence>
-              {errors.lastName && (
-                <motion.p
-                  id="lastName-error"
-                  className="text-red-600 text-sm mt-1"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {errors.lastName}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Email */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-          >
-            <label className="block text-sm font-semibold mb-2 text-gray-700">
-              Email
-            </label>
-            <div className="relative">
-              <FaEnvelope className="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-600" />
+              <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600" />
               <input
                 type="email"
-                placeholder="Your email"
-                className={`w-full pl-12 pr-4 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition ${
-                  errors.email ? "border-red-500" : ""
+                placeholder="Votre e-mail"
+                className={`w-full pl-12 pr-4 py-3 rounded-lg border ${
+                  errors.email ? "border-red-500" : "border-gray-300"
                 }`}
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
-                required
-                aria-describedby={errors.email ? "email-error" : undefined}
               />
             </div>
-            <AnimatePresence>
-              {errors.email && (
-                <motion.p
-                  id="email-error"
-                  className="text-red-600 text-sm mt-1"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {errors.email}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
+            {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email}</p>}
+          </div>
 
-          {/* Password */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.7 }}
-          >
-            <label className="block text-sm font-semibold mb-2 text-gray-700">
-              Password
-            </label>
+          {/* Mot de passe */}
+          <div>
+            <label className="block text-sm font-semibold mb-2">Mot de passe</label>
             <div className="relative">
-              <FaLock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-600" />
+              <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600" />
               <input
                 type={showPassword ? "text" : "password"}
-                placeholder="Choose a password"
-                className={`w-full pl-12 pr-12 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition ${
-                  errors.password ? "border-red-500" : ""
+                placeholder="Choisissez un mot de passe"
+                className={`w-full pl-12 pr-12 py-3 rounded-lg border ${
+                  errors.password ? "border-red-500" : "border-gray-300"
                 }`}
                 value={formData.password}
                 onChange={(e) => handleChange("password", e.target.value)}
-                required
-                aria-describedby={errors.password ? "password-error" : undefined}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-green-600"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-green-600"
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
-            <AnimatePresence>
-              {errors.password && (
-                <motion.p
-                  id="password-error"
-                  className="text-red-600 text-sm mt-1"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {errors.password}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
+            {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password}</p>}
+          </div>
 
-          {/* Confirm Password */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-          >
-            <label className="block text-sm font-semibold mb-2 text-gray-700">
-              Confirm Password
-            </label>
+          {/* Confirmation du mot de passe */}
+          <div>
+            <label className="block text-sm font-semibold mb-2">Confirmer le mot de passe</label>
             <div className="relative">
-              <FaLock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-600" />
+              <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600" />
               <input
                 type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm your password"
-                className={`w-full pl-12 pr-12 py-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition ${
-                  errors.confirmPassword ? "border-red-500" : ""
+                placeholder="Confirmez votre mot de passe"
+                className={`w-full pl-12 pr-12 py-3 rounded-lg border ${
+                  errors.confirmPassword ? "border-red-500" : "border-gray-300"
                 }`}
                 value={formData.confirmPassword}
                 onChange={(e) => handleChange("confirmPassword", e.target.value)}
-                required
-                aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-green-600"
-                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-green-600"
               >
                 {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
-            <AnimatePresence>
-              {errors.confirmPassword && (
-                <motion.p
-                  id="confirmPassword-error"
-                  className="text-red-600 text-sm mt-1"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {errors.confirmPassword}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.div>
-
-          {/* API Error */}
-          <AnimatePresence>
-            {apiError && (
-              <motion.p
-                className="text-red-600 text-sm mt-1 text-center"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
-              >
-                {apiError}
-              </motion.p>
+            {errors.confirmPassword && (
+              <p className="text-red-600 text-sm mt-1">{errors.confirmPassword}</p>
             )}
-          </AnimatePresence>
+          </div>
 
-          {/* Submit Button */}
-          <motion.button
+          {apiError && <p className="text-red-600 text-center text-sm">{apiError}</p>}
+
+          <button
             type="submit"
+            disabled={loading}
             className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-all shadow-md"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.9 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
           >
-           {loading ? (
+            {loading ? (
               <span className="flex items-center justify-center">
                 <FaSpinner className="animate-spin mr-2" />
-                Register...
+                Inscription en cours...
               </span>
             ) : (
-              "Register"
+              "S’inscrire"
             )}
-          </motion.button>
+          </button>
         </form>
 
-        <motion.p
-          className="mt-8 text-center text-gray-600 text-sm"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1 }}
-        >
-          Already have an account?{" "}
-          <a
-            href="/login"
-            className="text-green-600 font-semibold hover:underline"
-          >
-            Log in
-          </a>
-        </motion.p>
+        <p className="mt-8 text-center text-gray-600 text-sm">
+          Vous avez déjà un compte ?{" "}
+          <Link to="/login" className="text-green-600 font-semibold hover:underline">
+            Se connecter
+          </Link>
+        </p>
       </motion.div>
     </main>
   );
